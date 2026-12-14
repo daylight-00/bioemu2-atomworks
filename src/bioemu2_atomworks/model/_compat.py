@@ -32,3 +32,16 @@ def session_embedding(session):
     if not callable(get_embedding):
         raise TypeError("BioEmu2 EmuSession embedding API changed")
     return get_embedding()
+
+
+def load_score_model(checkpoint_path):
+    """Load trusted native EMA weights into an independent, trainable score model."""
+    from pathlib import Path
+
+    from bioemu2.model import _load_score_model
+
+    path = Path(checkpoint_path)
+    model, _ = _load_score_model(
+        path, path.with_name("config.yaml"), fingerprint_required=False
+    )
+    return model.train()

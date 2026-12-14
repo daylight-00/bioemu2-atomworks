@@ -8,10 +8,12 @@ from bioemu2.structure.preparation import prepare_sampling_inputs, prepare_struc
 
 from ..mode import resolve_mode
 from .atomworks_to_system import adapt
+from .labels import structure_labels
 
 
 class ToBioEmu2(Transform):
-    def __init__(self, mode, options):
+    def __init__(self, mode, options, *, attach_labels=False):
+        self.attach_labels = attach_labels
         self.mode = resolve_mode(mode)
         self.options = options
 
@@ -30,11 +32,23 @@ class ToBioEmu2(Transform):
         data["topology"], data["sampling_batch"] = prepare_sampling_inputs(
             d.system, device=torch.device("cpu")
         )
+        if self.attach_labels:
+            if "labels" in data:
+                raise ValueError("Input already supplies labels")
+            data["labels"] = structure_labels(
+                data["atom_array"], d.identity, data["topology"]
+            )
         return data
 
 
 def build_bioemu2_pipeline(
-    *, mode: str | None = None, pre_transforms=(), **options
+    *,
+    mode: str | None = None,
+    pre_transforms=(),
+    attach_labels: bool = False,
+    **options,
 ) -> Compose:
     """Prepare native CPU features and bind the selected mode to the declaration."""
-    return Compose([*pre_transforms, ToBioEmu2(mode, options)])
+    return Compose(
+        [*pre_transforms, ToBioEmu2(mode, options, attach_labels=attach_labels)]
+    )

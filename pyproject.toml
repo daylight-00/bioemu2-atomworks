@@ -12,6 +12,7 @@ dependencies = ["atomworks[ml]>=3.1", "biotite>=2", "numpy", "torch", "mdtraj", 
 [project.optional-dependencies]
 native = ["bioemu2>=0.1.0rc0"]
 preview = ["bioemu2[cuda]>=0.1.0rc0"]
+foundry = ["rc-foundry>=0.2,<1"]
 
 [project.urls]
 Repository = "https://github.com/daylight-00/bioemu2-atomworks"
