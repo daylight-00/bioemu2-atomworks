@@ -1,0 +1,174 @@
+{
+  "adapter_commit": "aca4236099c78651e16ae05c4e802819343bfb4a",
+  "modified": false,
+  "bioemu2_commit": "8d4a2b7238716a94543ceaf411dfe32f99c1ae7c",
+  "preview": {
+    "repo": "microsoft/bioemu2",
+    "revision": "dd4b0c1b69984b68edcb6200a544213be4d75242",
+    "directory": "checkpoints/bioemu2-preview",
+    "config.yaml.sha256": "90326e3b77e524420f5aad68a777355ecbbbe07bc006ddf88f7ee921b0f772e3",
+    "checkpoint.ckpt.sha256": "3b4ba9236b7b458f47b40b694847b6bb4110c744becd6d2c53de7b1d04c07a81"
+  },
+  "device": "NVIDIA GeForce RTX 4070 Ti",
+  "python": "3.14.5",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "packages": {
+    "numpy": "2.5.5",
+    "biotite": "2.0.0",
+    "mdtraj": "1.11.2",
+    "cuequivariance-torch": "0.14.0",
+    "triton": "3.9.0"
+  },
+  "cublas_workspace_config": ":4096:8",
+  "deterministic": true,
+  "msa": "query-only",
+  "atomworks.version": "3.1.2",
+  "atomworks.parse_config": {
+    "add_bond_types_from_struct_conn": [
+      "covale",
+      "disulf"
+    ]
+  },
+  "precision": "32-true",
+  "cases": [
+    {
+      "fixture": "6lyz.bcif",
+      "mode": "equilibrium",
+      "explicit_bonds": 4,
+      "autocast_dtype": "None",
+      "matmul_precision": null,
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 1000,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "99e1405ec838d933ce8b42c336594bc4e7ce81b0678d44687a930eccd971ee55",
+          "high_quality": [
+            false
+          ],
+          "reasons": [
+            "bad_bonds_sulfur"
+          ]
+        },
+        {
+          "kind": "propagation",
+          "seed": 7,
+          "frames": 1,
+          "atoms": 1000,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "dbd768de7e1e486af1494f70eb7677495b9e00b56aac1d02d0b726b80015aaeb",
+          "high_quality": [
+            false
+          ],
+          "reasons": [
+            "bad_bonds_sulfur"
+          ],
+          "lag_time_ns": 1.0,
+          "x0_sha256": "24dd1d6082a51a30618ebf8e49aaccd3b3c697479729834334bba99dc12528d8"
+        },
+        {
+          "kind": "trajectory",
+          "seed": 7,
+          "frames": 3,
+          "atoms": 1000,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "06ae99bcb9472844a7f0fc179f741c508c0532b2052c0526736eade014ac5316",
+          "high_quality": [
+            false,
+            false,
+            false
+          ],
+          "reasons": [
+            "bad_bonds_sulfur",
+            "bad_bonds_sulfur",
+            "bad_bonds_sulfur"
+          ],
+          "time_ps": [
+            [
+              0.0,
+              1000.0,
+              2000.0
+            ]
+          ],
+          "lag_time_ns": 1.0,
+          "x0_sha256": "24dd1d6082a51a30618ebf8e49aaccd3b3c697479729834334bba99dc12528d8"
+        }
+      ]
+    },
+    {
+      "fixture": "6lyz.bcif",
+      "mode": "structure",
+      "explicit_bonds": 4,
+      "autocast_dtype": "None",
+      "matmul_precision": null,
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.5,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "structure",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 1000,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "92b50c80dd4741dd981cf399d5972a24a834331d475d5ba8dc088b9149c90273",
+          "high_quality": [
+            false
+          ],
+          "reasons": [
+            "bad_bonds_sulfur"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "2hhb.cif.gz",
+      "mode": "equilibrium",
+      "explicit_bonds": 0,
+      "autocast_dtype": "None",
+      "matmul_precision": null,
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 4552,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "74972bf3047751b992936a3a454eeaba1f2707dfe7df1b02647d8c60cdd7ae57",
+          "high_quality": [
+            true
+          ],
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}
