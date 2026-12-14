@@ -16,11 +16,12 @@ runtime and inputs fixed across the native and adapter paths.
 
 ## GPU output parity
 
-The [measurement script](../scripts/measure_output_parity.py) uses query-only
-MSAs and 200 EDM steps per draw. Each comparison fixes precision and seed.
-Two native runs start from the independent System YAML. The adapter reads
-the deposited file. The records include the checkpoint hashes, device,
-runtime, exact comparisons, coordinate digests and per-frame quality flags.
+The [measurement script](../scripts/measure_output_parity.py) uses 200 EDM
+steps per draw at a fixed precision and seed. For deposited structures,
+two native runs start from an independent System YAML and the adapter reads
+the structure file. Both use query-only MSAs. Records include checkpoint
+hashes, device, runtime, exact comparisons, coordinate digests and per-frame
+quality flags.
 
 6LYZ uses four deposited disulfides. The equilibrium sample (seed 12)
 initializes a 1 ns endpoint and a two-step rollout (seed 7). A separate
@@ -40,6 +41,21 @@ In both records the 2HHB sample passed `high_quality`. Every 6LYZ frame
 failed with `bad_bonds_sulfur` as its first reason. Each path retained
 all frames. A single sample and its endpoint cannot establish a rejection
 rate or isolate the effect of a bond.
+
+### Extended equilibrium samples
+
+For each additional input, both native runs and the adapter agreed exactly
+on all coordinates within each precision on the same GPU. The table shows
+the protein `high_quality` verdict for one draw at seed 12.
+
+| Input | Atoms | [FP32](output_parity_extended_fp32.json) | [Mixed BF16](output_parity_extended_bf16.json) |
+|---|---:|---|---|
+| Paired MSA and one interchain contact | 21 | Pass | Pass |
+| 1QFE | 3,888 | Pass | Pass |
+| 1H3X | 3,730 | `bad_bonds_sulfur` | `bad_bonds_sulfur` |
+| 1A8O | 555 | Pass | Pass |
+| 4Q8N | 3,016 | `bad_bonds_sulfur` | Pass |
+| DNA / RNA | 60 / 62 | Unchecked | Unchecked |
 
 ## Upstream isolation checks
 

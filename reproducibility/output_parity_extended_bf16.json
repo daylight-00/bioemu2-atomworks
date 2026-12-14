@@ -1,0 +1,262 @@
+{
+  "adapter_commit": "d17f504a5539c1547de03d3ba1b182bdeb2f6ee8",
+  "modified": false,
+  "bioemu2_commit": "8d4a2b7238716a94543ceaf411dfe32f99c1ae7c",
+  "preview": {
+    "repo": "microsoft/bioemu2",
+    "revision": "dd4b0c1b69984b68edcb6200a544213be4d75242",
+    "directory": "checkpoints/bioemu2-preview",
+    "config.yaml.sha256": "90326e3b77e524420f5aad68a777355ecbbbe07bc006ddf88f7ee921b0f772e3",
+    "checkpoint.ckpt.sha256": "3b4ba9236b7b458f47b40b694847b6bb4110c744becd6d2c53de7b1d04c07a81"
+  },
+  "device": "NVIDIA GeForce RTX 4070 Ti",
+  "python": "3.14.5",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "packages": {
+    "numpy": "2.5.5",
+    "biotite": "2.0.0",
+    "mdtraj": "1.11.2",
+    "cuequivariance-torch": "0.14.0",
+    "triton": "3.9.0"
+  },
+  "cublas_workspace_config": ":4096:8",
+  "deterministic": true,
+  "atomworks.version": "3.1.2",
+  "atomworks.parse_config": {
+    "add_bond_types_from_struct_conn": [
+      "covale",
+      "disulf"
+    ]
+  },
+  "precision": "bf16-mixed",
+  "cases": [
+    {
+      "fixture": "paired-contact",
+      "msa": "paired",
+      "contacts": 1,
+      "mode": "equilibrium",
+      "explicit_bonds": 0,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 21,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "0aa3487ebde76b8f960cada3a7c07841741b402cb66b01abc0359b3f0ec25e6a",
+          "high_quality": [
+            true
+          ],
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "1qfe.pdb.gz",
+      "msa": "query-only",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 2,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 3888,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "6e06cacdeb1cd84f71514ba529de47b4b7d98bfd59ca7636f5f2fac81bee50ef",
+          "high_quality": [
+            true
+          ],
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "1h3x.cif.gz",
+      "msa": "query-only",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 20,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 3730,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "4426acbf3b1e1fd73d0a96ff3cc34d02a342059dd0d13d6966d96b1ca92b2097",
+          "high_quality": [
+            false
+          ],
+          "reasons": [
+            "bad_bonds_sulfur"
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "1a8o.cif",
+      "msa": "query-only",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 1,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 555,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "4a8d0f2cb2fcb89116a448034a2e55a8ad9646a1d1a6c08038814044f842d2b8",
+          "high_quality": [
+            true
+          ],
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "4q8n.cif.gz",
+      "msa": "query-only",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 1,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 3016,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "d72a13bfdb08c6fc990c5af6815077e307398131cdb0546b3a70281bf8686e22",
+          "high_quality": [
+            true
+          ],
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "dna",
+      "msa": "empty",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 0,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 60,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "f63b6ee47986b6aa8a5faeb97d2abbf4c4989209872f01b46a8d0833571afcc6",
+          "high_quality": null,
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "fixture": "rna",
+      "msa": "empty",
+      "contacts": 0,
+      "mode": "equilibrium",
+      "explicit_bonds": 0,
+      "autocast_dtype": "torch.bfloat16",
+      "matmul_precision": "high",
+      "num_steps_recycle": 3,
+      "sampler": {
+        "type": "EDMSampler",
+        "num_steps": 200,
+        "step_scale": 1.0,
+        "noise_scale": 1.0
+      },
+      "checks": [
+        {
+          "kind": "ensemble",
+          "seed": 12,
+          "frames": 1,
+          "atoms": 62,
+          "native_repeat_exact": true,
+          "adapter_exact": true,
+          "xyz_angstrom_sha256": "cd568beb7da66016015966404bbd1d61bc2a5b20e9decd56b27d6fd4d97b4596",
+          "high_quality": null,
+          "reasons": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}
