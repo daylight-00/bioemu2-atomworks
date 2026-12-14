@@ -4,8 +4,14 @@ import torch
 
 from ..model._compat import load_score_model
 from .batch import collate_training
+from .checkpoint import export_score_model
 
-__all__ = ["BioEmu2Trainer", "collate_training", "load_score_model"]
+__all__ = [
+    "BioEmu2Trainer",
+    "collate_training",
+    "export_score_model",
+    "load_score_model",
+]
 
 
 def __getattr__(name):
@@ -59,8 +65,16 @@ def __getattr__(name):
                 loss = self._step(batch)
                 if not loss.requires_grad or loss.grad_fn is None:
                     raise ValueError("Loss has no gradient path")
-                self.fabric.backward(loss / self.grad_accum_steps)
-            if not any(p.grad is not None for p in model.parameters()):
+                # Existing .grad values can belong to an earlier microbatch.
+                params = tuple(p for p in model.parameters() if p.requires_grad)
+                if not params:
+                    raise ValueError("Model has no trainable parameters")
+                reached = []
+                with torch.autograd.graph.register_multi_grad_hook(
+                    params, lambda _: reached.append(True), mode="any"
+                ):
+                    self.fabric.backward(loss / self.grad_accum_steps)
+            if not reached:
                 raise ValueError("Loss did not reach any model parameter")
             self._current_train_return = {
                 "loss": loss.detach(),

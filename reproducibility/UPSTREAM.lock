@@ -9,3 +9,9 @@ revision = dd4b0c1b69984b68edcb6200a544213be4d75242
 directory = checkpoints/bioemu2-preview
 config.yaml.sha256 = 90326e3b77e524420f5aad68a777355ecbbbe07bc006ddf88f7ee921b0f772e3
 checkpoint.ckpt.sha256 = 3b4ba9236b7b458f47b40b694847b6bb4110c744becd6d2c53de7b1d04c07a81
+
+[foundry]
+repo = https://github.com/RosettaCommons/foundry
+commit = e9b7f0f763a792583631a6f1d83906964cda4ae7
+version = 0.2.1.dev28
+note = optional FabricTrainer integration

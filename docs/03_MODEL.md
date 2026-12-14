@@ -175,6 +175,14 @@ and the cached embeddings used for rollout are isolated in
    It receives the native score-model output and the collated dictionary
    (`batch`, `sigmas`, `labels`, `example_id`). Return a finite scalar tensor.
    The caller chooses the objective and input corruption policy.
+5. After restoring a trusted Foundry checkpoint, call
+   `export_score_model(trainer.state["model"].state_dict(), config_path=config, output_dir=dest)`
+   from the training module with the original native `config.yaml` and a new
+   directory. Pass the returned path to `AtomWorksBioEmu2(checkpoint_path=...)`.
+   The export stores current weights in the native EMA container without
+   averaging. A digest of the weights and the native config identifies the
+   embedding cache. Keep the Foundry checkpoint for resuming training.
 
-The [lifecycle test](../tests/test_training.py) uses a scalar probe to
-exercise backward, validation and resume. It measures no training quality.
+The [CPU lifecycle test](../tests/test_training.py) uses a masked probe on a
+small model to check backward, validation, resume and native reload. It
+measures no training quality.

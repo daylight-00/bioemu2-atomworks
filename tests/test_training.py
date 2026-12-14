@@ -11,7 +11,12 @@ from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
 
 from bioemu2_atomworks.data.pipelines import build_bioemu2_pipeline
-from bioemu2_atomworks.training import collate_training, load_score_model
+from bioemu2_atomworks.model.bioemu2 import AtomWorksBioEmu2
+from bioemu2_atomworks.training import (
+    collate_training,
+    export_score_model,
+    load_score_model,
+)
 
 
 def record(mode="equilibrium", n=3):
@@ -224,7 +229,13 @@ def test_foundry_lifecycle(tiny_checkpoint, tmp_path):
 
     def probe(output, batch):
         calls.append(torch.is_grad_enabled())
-        return output.denoised_coords.sum()
+        labels = batch["labels"]
+        mask = labels["atom_mask"]
+        assert mask.any() and (~mask).any()
+        assert labels["atom_coords"][~mask].isnan().all()
+        return (
+            (output.denoised_coords[mask] - labels["atom_coords"][mask]).square().mean()
+        )
 
     trainer = trainer_for(
         tiny_checkpoint,
@@ -235,7 +246,8 @@ def test_foundry_lifecycle(tiny_checkpoint, tmp_path):
         grad_accum_steps=2,
     )
     original = {k: v.clone() for k, v in trainer.state["model"].state_dict().items()}
-    loader = DataLoader([record(), record("structure")], collate_fn=collate_training)
+    examples = [record(n=2), record("structure")]
+    loader = DataLoader(examples * 2, batch_size=2, collate_fn=collate_training)
     trainer.fit(loader, {"check": loader})
     assert calls == [True, True, False, False]
     assert trainer.state["global_step"] == 1
@@ -259,6 +271,22 @@ def test_foundry_lifecycle(tiny_checkpoint, tmp_path):
         restored.state["scheduler_cfg"].state_dict()
         == trainer.state["scheduler_cfg"].state_dict()
     )
+
+    exported = export_score_model(
+        restored.state["model"].state_dict(),
+        config_path=tiny_checkpoint.with_name("config.yaml"),
+        output_dir=tmp_path / "export",
+    )
+    owner = _owner(exported)
+    torch.testing.assert_close(
+        owner.model.score_model.state_dict(), state, rtol=0, atol=0
+    )
+    data = examples[0]["bioemu2"]
+    previous = _owner(tiny_checkpoint).create_session(data)
+    previous.save_embeddings(tmp_path / "cached")
+    assert previous.context["model"] != owner.create_session(data).context["model"]
+    with pytest.raises(ValueError, match="provenance mismatch"):
+        owner.create_session(data, embeddings_dir=tmp_path / "cached")
 
     from foundry.utils.weights import CheckpointConfig
 
@@ -302,3 +330,46 @@ def test_foundry_preview():
     for part in [model.sequence_embedder, model.structure_module]:
         grads = [p.grad for p in part.parameters() if p.grad is not None]
         assert all(g.isfinite().all() for g in grads) and any(g.any() for g in grads)
+
+
+def test_foundry_stale_gradients_cannot_hide_disconnected_loss(tiny_checkpoint):
+    trainer = trainer_for(
+        tiny_checkpoint,
+        lambda output, batch: output.denoised_coords.sum(),
+        grad_accum_steps=2,
+    )
+    trainer.setup_model_optimizers_and_schedulers()
+    data = collate_training([record()])
+    trainer.training_step(data, 0, True)
+    assert any(p.grad is not None for p in trainer.state["model"].parameters())
+    trainer.loss = lambda output, batch: torch.tensor(1.0, requires_grad=True) * 2
+    with pytest.raises(ValueError, match="did not reach"):
+        trainer.training_step(data, 1, False)
+
+
+def _owner(path):
+    return AtomWorksBioEmu2(
+        checkpoint_path=path, device="cpu", precision="32-true", matmul_precision=None
+    )
+
+
+def test_native_export_tracks_weight_changes_and_rejects_invalid_state(
+    tiny_checkpoint, tmp_path
+):
+    state = load_score_model(tiny_checkpoint).state_dict()
+    config = tiny_checkpoint.with_name("config.yaml")
+
+    def export(name):
+        return export_score_model(state, config_path=config, output_dir=tmp_path / name)
+
+    first = _owner(export("first")).model.model_fingerprint
+    assert first == _owner(export("same")).model.model_fingerprint
+    assert first and not first.startswith("tiny-25:")
+    with pytest.raises(FileExistsError):
+        export("first")
+    next(v for v in state.values() if v.is_floating_point()).add_(1)
+    assert first != _owner(export("changed")).model.model_fingerprint
+    state.pop(next(iter(state)))
+    with pytest.raises(RuntimeError, match="Missing key"):
+        export("invalid")
+    assert not (tmp_path / "invalid").exists()
