@@ -1,0 +1,54 @@
+name: CPU parity
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      HF_HUB_OFFLINE: "1"
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: adapter
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/bioemu2
+          ref: 8d4a2b7238716a94543ceaf411dfe32f99c1ae7c
+          path: bioemu2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Check source runtime and build distributions
+        working-directory: adapter
+        run: |
+          python -m pip install uv
+          uv sync --project reproducibility --locked --no-group cuda
+          source reproducibility/env.sh
+          ruff check src tests scripts
+          ruff format --check src tests scripts
+          bash -n scripts/parity_gpu.sbatch
+          python -m pytest -q
+          uv build
+      - name: Check installed CLI against the same native source
+        working-directory: adapter
+        run: |
+          source reproducibility/env.sh
+          uv pip install --no-deps dist/*.whl
+          export PYTHONPATH="$GITHUB_WORKSPACE/bioemu2/src"
+          python - <<'PY'
+          from importlib.metadata import distribution
+          import bioemu2_atomworks
+
+          wheel = distribution("bioemu2-atomworks")
+          assert wheel.version == bioemu2_atomworks.__version__
+          assert wheel.metadata["License-Expression"] == "MIT"
+          assert any(str(f).endswith(".dist-info/licenses/LICENSE") for f in wheel.files)
+          PY
+          bioemu2-atomworks doctor
+          bioemu2-atomworks parity tests/data/6lyz.bcif tests/data/gold/6lyz.yaml
