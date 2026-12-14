@@ -1,0 +1,17 @@
+entities:
+- entity_type: protein
+  asym_ids:
+  - A
+  sequence: MDIRQGPKEPFRDYVDRFYKTLRAEQASQEVKNWMTETLLVQNANPDCKTILKALGPGATLEEMMTACQG
+  mods:
+  - res_id: 1
+    ccd_code: MSE
+  - res_id: 35
+    ccd_code: MSE
+  - res_id: 64
+    ccd_code: MSE
+  - res_id: 65
+    ccd_code: MSE
+bonds:
+- atom1: {asym_id: A, res_id: 48, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 68, res_name: CYS, name: SG}

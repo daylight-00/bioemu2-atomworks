@@ -1,0 +1,14 @@
+entities:
+- entity_type: protein
+  asym_ids:
+  - A
+  sequence: KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL
+bonds:
+- atom1: {asym_id: A, res_id: 6, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 127, res_name: CYS, name: SG}
+- atom1: {asym_id: A, res_id: 30, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 115, res_name: CYS, name: SG}
+- atom1: {asym_id: A, res_id: 64, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 80, res_name: CYS, name: SG}
+- atom1: {asym_id: A, res_id: 76, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 94, res_name: CYS, name: SG}

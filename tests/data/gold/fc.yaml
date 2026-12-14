@@ -1,0 +1,242 @@
+entities:
+- entity_type: protein
+  asym_ids:
+  - A
+  - B
+  sequence: TCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPQVKFNWYVDGVQVHNAKTKPREQQYNSTYRVVSVLTVLHQNWLDGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK
+  mods: []
+- entity_type: branched
+  asym_ids:
+  - C
+  - D
+  mon_seq:
+  - ccd_code: NAG
+  - ccd_code: NAG
+  - ccd_code: BMA
+  - ccd_code: MAN
+  - ccd_code: NAG
+  - ccd_code: MAN
+  - ccd_code: NAG
+  - ccd_code: FUC
+bonds:
+- atom1:
+    name: ND2
+    res_name: ASN
+    res_id: 73
+    asym_id: A
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 1
+    asym_id: C
+- atom1:
+    name: O4
+    res_name: NAG
+    res_id: 1
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 2
+    asym_id: C
+- atom1:
+    name: O4
+    res_name: NAG
+    res_id: 2
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: BMA
+    res_id: 3
+    asym_id: C
+- atom1:
+    name: O3
+    res_name: BMA
+    res_id: 3
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: MAN
+    res_id: 4
+    asym_id: C
+- atom1:
+    name: O2
+    res_name: MAN
+    res_id: 4
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 5
+    asym_id: C
+- atom1:
+    name: O6
+    res_name: BMA
+    res_id: 3
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: MAN
+    res_id: 6
+    asym_id: C
+- atom1:
+    name: O2
+    res_name: MAN
+    res_id: 6
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 7
+    asym_id: C
+- atom1:
+    name: O6
+    res_name: NAG
+    res_id: 1
+    asym_id: C
+  atom2:
+    name: C1
+    res_name: FUC
+    res_id: 8
+    asym_id: C
+- atom1:
+    name: ND2
+    res_name: ASN
+    res_id: 73
+    asym_id: B
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 1
+    asym_id: D
+- atom1:
+    name: O4
+    res_name: NAG
+    res_id: 1
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 2
+    asym_id: D
+- atom1:
+    name: O4
+    res_name: NAG
+    res_id: 2
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: BMA
+    res_id: 3
+    asym_id: D
+- atom1:
+    name: O3
+    res_name: BMA
+    res_id: 3
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: MAN
+    res_id: 4
+    asym_id: D
+- atom1:
+    name: O2
+    res_name: MAN
+    res_id: 4
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 5
+    asym_id: D
+- atom1:
+    name: O6
+    res_name: BMA
+    res_id: 3
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: MAN
+    res_id: 6
+    asym_id: D
+- atom1:
+    name: O2
+    res_name: MAN
+    res_id: 6
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: NAG
+    res_id: 7
+    asym_id: D
+- atom1:
+    name: O6
+    res_name: NAG
+    res_id: 1
+    asym_id: D
+  atom2:
+    name: C1
+    res_name: FUC
+    res_id: 8
+    asym_id: D
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 37
+    asym_id: A
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 97
+    asym_id: A
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 37
+    asym_id: B
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 97
+    asym_id: B
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 143
+    asym_id: A
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 201
+    asym_id: A
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 143
+    asym_id: B
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 201
+    asym_id: B
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 2
+    asym_id: A
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 2
+    asym_id: B
+- atom1:
+    name: SG
+    res_name: CYS
+    res_id: 5
+    asym_id: A
+  atom2:
+    name: SG
+    res_name: CYS
+    res_id: 5
+    asym_id: B
+asym_id_to_author_id: {}

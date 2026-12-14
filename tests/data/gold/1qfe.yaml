@@ -1,0 +1,13 @@
+entities:
+- entity_type: protein
+  asym_ids: [A, B]
+  sequence: MKTVTVKNLIIGEGMPKIIVSLMGRDINSVKAEALAYREATFDILEWRVDHFMDIASTQSVLTAARVIRDAMPDIPLLFTFRSAKEGGEQTITTQHYLTLNRAAIDSGLVDMIDLELFTGDADVKATVDYAHAHNVYVVMSNHDFHQTPSAEEMVSRLRKMQALGADIPKIAVMPQSKHDVLTLLTATLEMQQHYADRPVITMSMAKEGVISRLAGEVFGSAATFGAVKQASAPGQIAVNDLRSVLMILHNA
+- entity_type: branched
+  asym_ids: [C, D]
+  mon_seq:
+  - {ccd_code: DHS}
+bonds:
+- atom1: {asym_id: A, res_id: 170, res_name: LYS, name: NZ}
+  atom2: {asym_id: C, res_id: 1, res_name: DHS, name: C3}
+- atom1: {asym_id: B, res_id: 170, res_name: LYS, name: NZ}
+  atom2: {asym_id: D, res_id: 1, res_name: DHS, name: C3}

@@ -1,0 +1,44 @@
+# Runtime for the local BioEmu2 checkout. env.sh adds the source trees.
+[project]
+name = "bioemu2-atomworks-reference"
+version = "0"
+requires-python = "==3.14.*"
+dependencies = [
+    "atomworks[ml]==3.1.2",
+    "biotite==2.0.0",
+    # Test newer runtime versions independently of BioEmu2's package pins.
+    "numpy==2.5.5",
+    "torch==2.15.0",
+    "triton==3.9.0",
+    "openmm==8.6.1",
+    "mdtraj",
+    "biopython>=1.88",
+    "click",
+    "einops",
+    "huggingface-hub",
+    "hydra-core",
+    "numba",
+    "omegaconf",
+    "pdbecif",
+    "pydantic",
+    "pyyaml",
+    "rdkit",
+    "requests",
+    "scipy",
+    "tenacity",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+cuda = [
+    "cuequivariance==0.14.0",
+    "cuequivariance-torch==0.14.0",
+    "cuequivariance-ops-torch-cu13==0.14.0",
+    "cuequivariance-ops-cu13==0.14.0",
+]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "cuda"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64' and implementation_name == 'cpython'"]

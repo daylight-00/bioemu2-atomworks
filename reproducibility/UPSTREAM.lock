@@ -1,0 +1,11 @@
+[bioemu2]
+repo = https://github.com/microsoft/bioemu2
+commit = 8d4a2b7238716a94543ceaf411dfe32f99c1ae7c
+version = 0.1.0rc0
+
+[bioemu2-preview]
+repo = microsoft/bioemu2
+revision = dd4b0c1b69984b68edcb6200a544213be4d75242
+directory = checkpoints/bioemu2-preview
+config.yaml.sha256 = 90326e3b77e524420f5aad68a777355ecbbbe07bc006ddf88f7ee921b0f772e3
+checkpoint.ckpt.sha256 = 3b4ba9236b7b458f47b40b694847b6bb4110c744becd6d2c53de7b1d04c07a81

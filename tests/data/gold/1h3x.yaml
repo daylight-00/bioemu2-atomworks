@@ -1,0 +1,56 @@
+entities:
+- entity_type: protein
+  asym_ids: [A, B]
+  sequence: TCPPCPAPELLGGPSVFLFPPKPKDTLMISRTPEVTCVVVDVSHEDPQVKFNWYVDGVQVHNAKTKPREQQYNSTYRVVSVLTVLHQNWLDGKEYKCKVSNKALPAPIEKTISKAKGQPREPQVYTLPPSREEMTKNQVSLTCLVKGFYPSDIAVEWESNGQPENNYKTTPPVLDSDGSFFLYSKLTVDKSRWQQGNVFSCSVMHEALHNHYTQKSLSLSPGK
+- entity_type: branched
+  asym_ids: [C, D]
+  mon_seq:
+  - {ccd_code: NAG}
+  - {ccd_code: NAG}
+  - {ccd_code: BMA}
+  - {ccd_code: MAN}
+  - {ccd_code: NAG}
+  - {ccd_code: MAN}
+  - {ccd_code: NAG}
+  - {ccd_code: FUL}
+bonds:
+- atom1: {asym_id: A, res_id: 37, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 97, res_name: CYS, name: SG}
+- atom1: {asym_id: A, res_id: 143, res_name: CYS, name: SG}
+  atom2: {asym_id: A, res_id: 201, res_name: CYS, name: SG}
+- atom1: {asym_id: B, res_id: 37, res_name: CYS, name: SG}
+  atom2: {asym_id: B, res_id: 97, res_name: CYS, name: SG}
+- atom1: {asym_id: B, res_id: 143, res_name: CYS, name: SG}
+  atom2: {asym_id: B, res_id: 201, res_name: CYS, name: SG}
+- atom1: {asym_id: A, res_id: 73, res_name: ASN, name: ND2}
+  atom2: {asym_id: C, res_id: 1, res_name: NAG, name: C1}
+- atom1: {asym_id: B, res_id: 73, res_name: ASN, name: ND2}
+  atom2: {asym_id: D, res_id: 1, res_name: NAG, name: C1}
+- atom1: {asym_id: C, res_id: 1, res_name: NAG, name: O4}
+  atom2: {asym_id: C, res_id: 2, res_name: NAG, name: C1}
+- atom1: {asym_id: C, res_id: 1, res_name: NAG, name: O6}
+  atom2: {asym_id: C, res_id: 8, res_name: FUL, name: C1}
+- atom1: {asym_id: C, res_id: 2, res_name: NAG, name: O4}
+  atom2: {asym_id: C, res_id: 3, res_name: BMA, name: C1}
+- atom1: {asym_id: C, res_id: 3, res_name: BMA, name: O3}
+  atom2: {asym_id: C, res_id: 4, res_name: MAN, name: C1}
+- atom1: {asym_id: C, res_id: 3, res_name: BMA, name: O6}
+  atom2: {asym_id: C, res_id: 6, res_name: MAN, name: C1}
+- atom1: {asym_id: C, res_id: 4, res_name: MAN, name: O2}
+  atom2: {asym_id: C, res_id: 5, res_name: NAG, name: C1}
+- atom1: {asym_id: C, res_id: 6, res_name: MAN, name: O2}
+  atom2: {asym_id: C, res_id: 7, res_name: NAG, name: C1}
+- atom1: {asym_id: D, res_id: 1, res_name: NAG, name: O4}
+  atom2: {asym_id: D, res_id: 2, res_name: NAG, name: C1}
+- atom1: {asym_id: D, res_id: 1, res_name: NAG, name: O6}
+  atom2: {asym_id: D, res_id: 8, res_name: FUL, name: C1}
+- atom1: {asym_id: D, res_id: 2, res_name: NAG, name: O4}
+  atom2: {asym_id: D, res_id: 3, res_name: BMA, name: C1}
+- atom1: {asym_id: D, res_id: 3, res_name: BMA, name: O3}
+  atom2: {asym_id: D, res_id: 4, res_name: MAN, name: C1}
+- atom1: {asym_id: D, res_id: 3, res_name: BMA, name: O6}
+  atom2: {asym_id: D, res_id: 6, res_name: MAN, name: C1}
+- atom1: {asym_id: D, res_id: 4, res_name: MAN, name: O2}
+  atom2: {asym_id: D, res_id: 5, res_name: NAG, name: C1}
+- atom1: {asym_id: D, res_id: 6, res_name: MAN, name: O2}
+  atom2: {asym_id: D, res_id: 7, res_name: NAG, name: C1}
