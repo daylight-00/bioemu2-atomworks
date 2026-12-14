@@ -74,11 +74,14 @@ test compares `native.xyz * 10` to Biotite coordinates in Å.
   from the YAML system. The adapter reuses its sampling session.
 - **2HHB** exercises equilibrium sampling with four protein chains and four
   hemes. The comparison includes every atom in native order.
+- **Extended equilibrium checks** cover a two-chain paired MSA with one
+  contact, 1QFE, 1H3X, 1A8O, 4Q8N and separate DNA and RNA inputs.
 
 The [measurement script](../scripts/measure_output_parity.py) checks both
 paths against their own systems with BioEmu2's `high_quality` filter.
 Pass flags and first failure reasons must agree for every frame. BioEmu2
-checks protein geometry only. See the [GPU records](../reproducibility/RESULTS.md#gpu-output-parity).
+checks protein geometry only. For DNA and RNA alone, `high_quality` is
+`null`. See the [GPU records](../reproducibility/RESULTS.md#gpu-output-parity).
 
 ## Limits and reproduction
 

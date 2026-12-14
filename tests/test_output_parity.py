@@ -55,3 +55,26 @@ def test_output_measurement(parsed, reference, monkeypatch):
     path.coord[-1, 0, 0] += 1
     with pytest.raises(AssertionError):
         measure()
+
+
+def test_unchecked_geometry_has_no_quality_verdict(monkeypatch):
+    from biotite.structure import AtomArray
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    from measure_output_parity import compare
+
+    atoms = AtomArray(3)
+    atoms.chain_id = ["A"] * 3
+    atoms.res_id = [1, 2, 3]
+    atoms.res_name = ["A", "C", "U"]
+    atoms.atom_name = ["C1'"] * 3
+    atoms.element = ["C"] * 3
+    data = adapt(atoms, chain_kinds={"A": "rna"})
+    top = data.system.topology
+    native = md.Trajectory(np.zeros((1, top.n_atoms, 3)), top)
+    result = Result(
+        trajectory_to_atom_array(native, data.identity),
+        {"kind": "ensemble", "sampler": {"num_steps": 200}, "seed": 7},
+    )
+    report = compare(native, native[:], result, SimpleNamespace(data=data), data.system)
+    assert report["high_quality"] is None

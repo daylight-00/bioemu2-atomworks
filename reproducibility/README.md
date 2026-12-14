@@ -89,10 +89,13 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True
 mkdir -p runs
 python scripts/measure_output_parity.py 32-true --full --json runs/fp32.json
 python scripts/measure_output_parity.py bf16-mixed --full --json runs/bf16.json
+python scripts/measure_output_parity.py 32-true --extended --json runs/extended-fp32.json
+python scripts/measure_output_parity.py bf16-mixed --extended --json runs/extended-bf16.json
 ```
 
 The allocator setting reduced fragmentation for 2HHB on a 12 GB GPU.
-Omit `--full` to check only the 6LYZ equilibrium sample and endpoint.
+Use `--extended` for the four other deposited structures, paired MSA with a
+contact and nucleic acids. Omit both flags for the 6LYZ sample and endpoint.
 The JSON includes the device, versions, input policy and a SHA-256 digest
 of each coordinate array in Å. Digest comparisons apply within one runtime.
 
