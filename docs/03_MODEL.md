@@ -94,8 +94,11 @@ sequences or ID-keyed mappings. Named records accept
 options go in `adapter_options`. Duplicate declarations fail. File paths
 accept [parser options](01_ADAPTER.md#file-inputs).
 
-Results follow input order. `out_dir` writes one NPZ per ID and refuses
-existing files. A sequence uses zero-based IDs. To inspect the
+Results follow input order. With `out_dir`, the engine checks all IDs and
+existing paths before sampling. A sequence uses zero-based IDs. Each NPZ
+is published separately using a hard link after the write succeeds.
+All paths in a trajectory archive must share annotations and bonds.
+To inspect the
 [quickstart sample](../README.md#checkpoints-and-sampling) in a new process, run
 
 ```python

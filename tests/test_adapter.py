@@ -74,6 +74,22 @@ def test_assembly():
     assert d.identity.native_ids == {"A_copy1": "X2", "X1": "X1"}
 
 
+def test_assembly_chain_info():
+    a = make(["ALA", "GLY"], [1, 3])
+    a.set_annotation("chain_iid", np.array(["copy_1"] * 2))
+    options = {"chain_key": "chain_iid", "chain_kinds": {"copy_1": "protein"}}
+    record = {"res_name": ["ALA", "MET", "GLY"], "res_id": [1, 2, 3]}
+    for key in ("A", "copy_1"):
+        data = adapt(a, chain_info={key: record}, **options)
+        assert data.system.entities[0].sequence == "AMG"
+    with pytest.raises(ValueError, match="duplicate chain_info"):
+        adapt(
+            a,
+            chain_info={"A": record, "copy_1": {"res_name": ["ALA", "GLY"]}},
+            **options,
+        )
+
+
 def test_covalent():
     a = make(["CYS", "CYS"], [20, 21])
     a.atom_name = ["SG", "SG"]

@@ -133,10 +133,10 @@ def adapt(
         groups.setdefault(key, []).append(idx)
     if any(not key.strip() for key in groups):
         raise ValueError("Blank chain identifier")
-    if chain_info is not None:
-        unused = set(chain_info) - set(groups) - set(atoms.chain_id)
-        if unused:
-            raise ValueError(f"chain_info contains absent chains: {unused}")
+    chain_info = chain_info or {}
+    unused = set(chain_info) - set(groups) - set(atoms.chain_id)
+    if unused:
+        raise ValueError(f"chain_info contains absent chains: {unused}")
     ids = asym_ids(groups)
     chain_kinds = chain_kinds or {}
     ligands = ligands or {}
@@ -154,7 +154,9 @@ def adapt(
         for field in ("transformation_id", "chain_iid", "entity_id", "is_polymer"):
             if hasattr(atoms, field):
                 _only(atoms.get_annotation(field)[indices], field)
-        record = (chain_info or {}).get(key, (chain_info or {}).get(cid, {}))
+        if key != cid and key in chain_info and cid in chain_info:
+            raise ValueError(f"{key}: duplicate chain_info for copy and chain {cid}")
+        record = chain_info.get(key, chain_info.get(cid, {}))
         typ = record.get("chain_type")
         if hasattr(atoms, "chain_type"):
             annotated = ChainType(_only(atoms.chain_type[indices], "chain_type"))

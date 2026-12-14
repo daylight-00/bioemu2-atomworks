@@ -3,6 +3,7 @@
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Self
 
 import numpy as np
@@ -38,13 +39,26 @@ def _archive_metadata(metadata: dict) -> dict:
 
 def save_result(output: Result, path: str | Path) -> None:
     """Write a new NPZ with coordinates, topology and path-redacted metadata."""
-    frames = output.atoms if isinstance(output.atoms, list) else [output.atoms]
+    trajectory = isinstance(output.atoms, list)
+    if trajectory != (output.kind == "trajectory"):
+        raise ValueError("Only trajectories use a list of stacks")
+    frames = output.atoms if trajectory else [output.atoms]
+    if not frames or (
+        trajectory and not all(isinstance(a, AtomArrayStack) for a in frames)
+    ):
+        raise ValueError("Expected a nonempty list of trajectory stacks")
     first = frames[0]
+    if first.bonds is None or any(
+        not first.equal_annotations(a) or a.bonds is None or first.bonds != a.bonds
+        for a in frames[1:]
+    ):
+        raise ValueError("Archive requires shared annotations and bonds")
     annotations = {
         "ann_" + key: first.get_annotation(key)
         for key in first.get_annotation_categories()
     }
-    with Path(path).open("xb") as f:
+    path = Path(path)
+    with NamedTemporaryFile(dir=path.parent, delete_on_close=False) as f:
         np.savez_compressed(
             f,
             metadata=json.dumps(_archive_metadata(output.metadata)),
@@ -52,6 +66,9 @@ def save_result(output: Result, path: str | Path) -> None:
             coords=np.stack([a.coord for a in frames]),
             **annotations,
         )
+        f.close()
+        # Publish the complete archive only if the name is still available.
+        path.hardlink_to(f.name)
 
 
 def load_result(path: str | Path) -> Result:
@@ -81,6 +98,25 @@ def _parsed(item):
         and isinstance(item[0], AtomArray)
         and isinstance(item[1], Mapping)
     )
+
+
+def _plan_outputs(items, directory):
+    planned = {}
+    for key, item in items:
+        name = str(key)
+        if not name.strip() or "\0" in name or Path(name).name != name or name == "..":
+            raise ValueError(f"Invalid example ID: {name!r}")
+        if name in planned:
+            raise ValueError(f"Duplicate example ID: {name!r}")
+        path = directory / f"{name}.npz"
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            planned[name] = item
+        else:
+            raise FileExistsError(path)
+    directory.mkdir(parents=True, exist_ok=True)
+    return planned.items()
 
 
 class BioEmu2InferenceEngine:
@@ -135,6 +171,9 @@ class BioEmu2InferenceEngine:
         if isinstance(inputs, (str, Path, AtomArray, AdaptedInput)) or _parsed(inputs):
             inputs = [inputs]
         items = inputs.items() if isinstance(inputs, Mapping) else enumerate(inputs)
+        if out_dir is not None:
+            out_dir = Path(out_dir)
+            items = _plan_outputs(items, out_dir)
         config = (
             self.parse_config
             if parse_config is None
@@ -163,11 +202,7 @@ class BioEmu2InferenceEngine:
                 result.metadata.update(parse_provenance(config))
             result.metadata["example_id"] = str(key)
             if out_dir is not None:
-                if Path(str(key)).name != str(key) or not str(key):
-                    raise ValueError("Invalid example ID")
-                path = Path(out_dir)
-                path.mkdir(parents=True, exist_ok=True)
-                save_result(result, path / (str(key) + ".npz"))
+                save_result(result, out_dir / f"{key}.npz")
             outputs.append(result)
         return outputs
 

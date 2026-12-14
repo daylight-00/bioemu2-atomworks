@@ -59,7 +59,9 @@ crystallization aids and complete missing atoms before the adapter sees them.
 ### One key per molecule
 
 Use `chain_id` for an asymmetric unit. Choose `chain_key="chain_iid"` for
-assembly copies sharing a chain ID. Native IDs preserve unique alphanumeric
+assembly copies sharing a chain ID. Supply `chain_info` by shared chain ID
+or by copy ID. Supplying both for a copy raises an error.
+Native IDs preserve unique alphanumeric
 keys of one to four characters. Other keys receive available `X1`, `X2`, …
 labels in sorted key order. The [identity map](../src/bioemu2_atomworks/data/identity.py)
 tracks the resulting native chain order, including merged copies.
