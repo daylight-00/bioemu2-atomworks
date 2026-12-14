@@ -1,6 +1,6 @@
 [project]
 name = "bioemu2-atomworks"
-version = "0.1.1"
+version = "0.2.0"
 description = "BioEmu2 on AtomWorks structures with native features, topology and sampling semantics"
 requires-python = ">=3.12"
 readme = "README.md"
