@@ -22,6 +22,7 @@ AtomArray or AtomArrayStack (Å) ◄───────── identity map ─
 | [Adapter and reverse conversion](docs/01_ADAPTER.md) | Six deposited structures, including modified residues, metal, heme, covalent ligands and branched glycans. Round trips preserve native atom order and declared links. |
 | [Input parity](docs/02_PARITY.md) | All five levels match independent native references exactly in both `equilibrium` and `structure` mode. CPU only, no weights required. |
 | [Inference](docs/03_MODEL.md) | The wrapper, engine and CLI use the native model. Deterministic tests cover sampling, propagation and rollout. |
+| [Optional Foundry trainer](docs/03_MODEL.md#optional-foundry-trainer) | Tests cover atom labels, gradients and checkpoint restoration with a caller-supplied loss. |
 
 The adapter preserves native outputs, including frames that fail BioEmu2's
 physical quality checks. See [what parity establishes](docs/02_PARITY.md#output-parity)
@@ -94,6 +95,7 @@ src/bioemu2_atomworks/
   data/                 file loading, conversion, identity, MSA, trajectory, pipeline
   model/                native model wrapper, sessions, compatibility checks
   inference/            resident engine and result archives
+  training/             batch collation and optional Foundry trainer
   parity/               exact comparison of native inputs and topology
   cli.py  doctor.py  mode.py  paths.py
 tests/                  CPU tests by default, GPU checks by request

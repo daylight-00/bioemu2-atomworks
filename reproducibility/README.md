@@ -71,10 +71,13 @@ python -m bioemu2_atomworks.cli parity tests/data/6lyz.bcif tests/data/gold/6lyz
 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 python -m pytest -q
 ```
 
-To check the [shared inference calls](../docs/03_MODEL.md#inference-engine),
-make Foundry and its dependencies importable, for example with
+To check the [shared inference calls](../docs/03_MODEL.md#inference-engine)
+and [optional trainer](../docs/03_MODEL.md#optional-foundry-trainer), make
+[Foundry 0.x](https://github.com/RosettaCommons/foundry/tree/e9b7f0f763a792583631a6f1d83906964cda4ae7)
+and its dependencies importable, then run
 `PYTHONPATH="../foundry/src:$PYTHONPATH" python -m pytest -q -k foundry`.
-The test skips when Foundry is absent.
+The tests skip when Foundry is absent. The packaged `foundry` extra uses
+`rc-foundry` 0.2.0 on Python 3.12. Foundry 1.0 removed the shared trainer.
 
 For deterministic GPU checks, select a supported NVIDIA device. The
 measurement script verifies both preview files and the BioEmu2 source

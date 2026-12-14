@@ -149,3 +149,32 @@ settings. After changing weights, use a fresh owner and fingerprint.
 In-place parameter changes are invisible to these checks. Precision reads
 and the cached embeddings used for rollout are isolated in
 [`_compat.py`](../src/bioemu2_atomworks/model/_compat.py) (D-007).
+
+## Optional Foundry trainer
+
+`bioemu2_atomworks.training.BioEmu2Trainer` extends Foundry 0.x
+`FabricTrainer`. Only importing the trainer requires Foundry. See
+[source setup and checks](../reproducibility/README.md#running-the-checks).
+
+1. Set `attach_labels=True` on `build_bioemu2_pipeline`. The pipeline matches
+   source chain, residue number, insertion code, residue name, atom name and
+   element to native atom order. `labels["atom_coords"]` holds coordinates
+   in Å. Select `labels["atom_mask"]` before arithmetic. Unmatched, unresolved,
+   nonfinite and zero-occupancy atoms have NaN targets.
+2. Add finite `noisy_coords` of shape `(N, 3)` in the same order and a
+   positive scalar `sigma` to each record. For time conditioning in
+   equilibrium mode, also supply `coords_cond` in Å and `lag_time_ns`.
+   Use `collate_fn=collate_training` from the training module. The collator
+   converts lags to ps and masks padding separately from missing observations.
+3. Set `train_cfg.model.net._target_` to
+   `bioemu2_atomworks.training.load_score_model` with a trusted
+   `checkpoint_path` and adjacent `config.yaml`. This initializes a separate
+   model from native EMA weights. Resume optimizer and scheduler state from
+   a trusted Foundry checkpoint.
+4. Pass `loss(output, batch)` as `loss=` or override `compute_loss`.
+   It receives the native score-model output and the collated dictionary
+   (`batch`, `sigmas`, `labels`, `example_id`). Return a finite scalar tensor.
+   The caller chooses the objective and input corruption policy.
+
+The [lifecycle test](../tests/test_training.py) uses a scalar probe to
+exercise backward, validation and resume. It measures no training quality.
