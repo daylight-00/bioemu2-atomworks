@@ -2,6 +2,7 @@
 
 import json
 import os
+from inspect import signature
 from pathlib import Path
 
 import bioemu2 as be
@@ -307,6 +308,34 @@ def test_engine_reentry_and_records(model, example, monkeypatch):
                 {"sample": {"atom_array": example, "chain_info": {}}},
                 adapter_options={"chain_info": {}},
             )
+
+
+def test_foundry_inference_contract(model, example):
+    """Check the shared call surface against an optional Foundry checkout."""
+    pytest.importorskip("foundry")
+    from foundry.inference_engines.base import BaseInferenceEngine
+
+    inputs = {"sample": {"atom_array": example}}
+    engine = BioEmu2InferenceEngine(model=model)
+    for cls in (BaseInferenceEngine, BioEmu2InferenceEngine):
+        signature(cls).bind(ckpt_path=Path("model.ckpt"))
+        signature(cls.initialize).bind(engine)
+        signature(cls.__enter__).bind(engine)
+        signature(cls.__exit__).bind(engine, None, None, None)
+        for method in (cls.run, cls.forward, cls.__call__):
+            signature(method).bind(engine, inputs=inputs)
+
+    settings = {"sampler": be.EDMSampler(num_steps=2), "seed": 12}
+    with engine as active:
+        assert active is engine
+        active.initialize()
+        [expected] = active.run(inputs, **settings)
+        for cls in (BaseInferenceEngine, BioEmu2InferenceEngine):
+            for call in (cls.forward, cls.__call__):
+                [actual] = call(active, inputs=inputs, **settings)
+                assert actual.metadata["example_id"] == "sample"
+                np.testing.assert_array_equal(actual.atoms.coord, expected.atoms.coord)
+    assert engine.model is model
 
 
 def test_native_embedding_cache(model, example, monkeypatch, tmp_path):

@@ -88,6 +88,11 @@ via `ckpt_path=` or an existing **wrapper** via `model=owner`. It initializes
 once and releases only a model it loaded itself on context exit. `run`,
 `forward` and calling the engine directly perform the same sampling operation.
 
+The optional [Foundry test](../tests/test_model.py) checks shared signatures
+and calls [`BaseInferenceEngine.forward` and `__call__`](https://github.com/RosettaCommons/foundry/blob/e9b7f0f763a792583631a6f1d83906964cda4ae7/src/foundry/inference_engines/base.py#L236-L240)
+with this engine. The adapter loads a native BioEmu2 checkpoint and returns
+`list[Result]`. Use `result.metadata["example_id"]` to recover each input ID.
+
 Inputs can be paths, arrays, `(atoms, chain_info)` pairs, prepared inputs,
 sequences or ID-keyed mappings. Named records accept
 `{id: {"atom_array": atoms, ...}}` with per-example options. Common conversion
