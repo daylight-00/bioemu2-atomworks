@@ -11,9 +11,6 @@ import numpy as np
 import pytest
 import torch
 from biotite.structure import AtomArray, AtomArrayStack
-from hydra.utils import instantiate
-from omegaconf import OmegaConf
-from torch.optim.swa_utils import AveragedModel
 
 from bioemu2_atomworks.data.atomworks_to_system import adapt
 from bioemu2_atomworks.data.pipelines import build_bioemu2_pipeline
@@ -27,28 +24,9 @@ from bioemu2_atomworks.model.bioemu2 import AtomWorksBioEmu2
 
 
 @pytest.fixture(scope="module")
-def model(tmp_path_factory, local_caches):
-    # Use the pinned upstream's own fixture and instantiate a disposable checkpoint.
-    config_path = Path(
-        os.environ.get(
-            "BE2_TEST_CONFIG",
-            Path(be.__file__).resolve().parents[2] / "tests/assets/tiny_config.yaml",
-        )
-    )
-    if not config_path.exists():
-        pytest.skip("BioEmu2 test configuration requires a source checkout")
-    path = tmp_path_factory.mktemp("tiny")
-    config = OmegaConf.load(config_path)
-    OmegaConf.save({"score_model": config}, path / "config.yaml")
-    with torch.random.fork_rng(devices=[]):
-        torch.manual_seed(25)
-        net = AveragedModel(instantiate(config))
-        torch.save(
-            {"model_ema": net.state_dict(), "model_fingerprint": "tiny-25"},
-            path / "model.ckpt",
-        )
+def model(tiny_checkpoint):
     return AtomWorksBioEmu2(
-        checkpoint_path=path / "model.ckpt",
+        checkpoint_path=tiny_checkpoint,
         device="cpu",
         precision="32-true",
         matmul_precision=None,
