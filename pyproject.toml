@@ -1,0 +1,35 @@
+[project]
+name = "bioemu2-atomworks"
+version = "0.1.0"
+description = "BioEmu2 on AtomWorks structures with native features, topology and sampling semantics"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "daylight-00" }]
+dependencies = ["atomworks[ml]>=3.1", "biotite>=2", "numpy", "torch", "mdtraj", "biopython"]
+# The default development environment supplies BioEmu2 via PYTHONPATH.
+[project.optional-dependencies]
+native = ["bioemu2>=0.1.0rc0"]
+preview = ["bioemu2[cuda]>=0.1.0rc0"]
+
+[project.urls]
+Repository = "https://github.com/daylight-00/bioemu2-atomworks"
+
+[project.scripts]
+bioemu2-atomworks = "bioemu2_atomworks.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config -m 'not gpu'"
+markers = ["gpu: explicitly requested tests with local release weights and CUDA"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["I"]
