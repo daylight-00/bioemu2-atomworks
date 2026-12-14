@@ -15,10 +15,13 @@ import bioemu2 as be
 import mdtraj as md
 import numpy as np
 import torch
+from bioemu2.data_interface import ContactToken
+from biotite.structure import AtomArray
 
 from bioemu2_atomworks.data.loading import parse_provenance, parse_structure
 from bioemu2_atomworks.data.trajectory import atom_array_to_trajectory
 from bioemu2_atomworks.model.bioemu2 import AtomWorksBioEmu2
+from bioemu2_atomworks.parity.run import compare_inputs
 from bioemu2_atomworks.paths import UPSTREAM_LOCK, upstream
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,7 +71,6 @@ def provenance(checkpoint):
         },
         "cublas_workspace_config": os.environ["CUBLAS_WORKSPACE_CONFIG"],
         "deterministic": torch.are_deterministic_algorithms_enabled(),
-        "msa": "query-only",
         **parse_provenance(),
     }
 
@@ -106,7 +108,8 @@ def compare(native, repeat, result, session, system):
     np.testing.assert_array_equal(restored.xyz, native.xyz * 10 / 10)
     reference = be.check_physicality(native, system=system)
     actual = be.check_physicality(restored, system=session.data.system)
-    assert reference.checked and actual.checked
+    protein = any(isinstance(entity, be.Protein) for entity in system.entities)
+    assert reference.checked == actual.checked == protein
     np.testing.assert_array_equal(reference.passed, actual.passed)
     assert reference.reasons == actual.reasons
     assert result.metadata["sampler"]["num_steps"] == 200
@@ -119,7 +122,7 @@ def compare(native, repeat, result, session, system):
         "native_repeat_exact": True,
         "adapter_exact": True,
         "xyz_angstrom_sha256": hashlib.sha256(coords.tobytes()).hexdigest(),
-        "high_quality": reference.passed.tolist(),
+        "high_quality": reference.passed.tolist() if reference.checked else None,
         "reasons": reference.reasons,
         **{
             k: result.metadata[k]
@@ -142,6 +145,56 @@ def run_case(owner, filename, mode, *, rollout=False):
     )
     atoms, info = parse_structure(path)
     session = owner.create_session(atoms, chain_info=info, mode=mode)
+    return measure_case(owner, filename, system, msa, session, rollout=rollout)
+
+
+def synthetic_case(owner, kind):
+    contacts = []
+    if kind == "paired-contact":
+        system = be.System(
+            entities=[
+                be.Protein(sequence="GA", asym_ids=["A"]),
+                be.Protein(sequence="GD", asym_ids=["B"]),
+            ]
+        )
+        rows = {"A": ">a\nGA\n>pair\nG-\n", "B": ">b\nGD\n>pair\n-D\n"}
+        msa = be.MSA(rows, rows)
+        contacts = [
+            be.Contact(
+                token1=ContactToken(asym_id="A", res_id=1),
+                token2=ContactToken(asym_id="B", res_id=2),
+            )
+        ]
+        atoms = AtomArray(4)
+        atoms.chain_id = ["A", "A", "B", "B"]
+        atoms.res_id = [1, 2, 1, 2]
+        atoms.res_name = ["GLY", "ALA", "GLY", "ASP"]
+        atoms.atom_name = ["CA"] * 4
+        kinds = {"A": "protein", "B": "protein"}
+    else:
+        entity, seq, names = {
+            "dna": (be.DNA, "ACT", ["DA", "DC", "DT"]),
+            "rna": (be.RNA, "ACU", ["A", "C", "U"]),
+        }[kind]
+        system = be.System(entities=[entity(sequence=seq, asym_ids=["A"])])
+        msa = be.MSA({})
+        atoms = AtomArray(3)
+        atoms.chain_id = ["A"] * 3
+        atoms.res_id = [1, 2, 3]
+        atoms.res_name = names
+        atoms.atom_name = ["C1'"] * 3
+        kinds = {"A": kind}
+    atoms.element = ["C"] * len(atoms)
+    session = owner.create_session(atoms, chain_kinds=kinds, msa=msa, contacts=contacts)
+    report = compare_inputs(
+        system, msa, session.data, reference_contacts=contacts, mode=session.mode
+    )
+    assert report.ok, report.differences
+    return measure_case(owner, kind, system, msa, session, contacts=contacts)
+
+
+def measure_case(owner, filename, system, msa, session, *, contacts=(), rollout=False):
+    mode = session.mode
     assert session.data.system.model_dump(mode="json") == system.model_dump(mode="json")
     print(filename, mode, flush=True)
     checks = []
@@ -154,7 +207,9 @@ def run_case(owner, filename, mode, *, rollout=False):
         return first, result
 
     def native_session():
-        return be.EmuSession(system, owner.model, mode=mode, msa=msa)
+        return be.EmuSession(
+            system, owner.model, mode=mode, msa=msa, contacts=list(contacts)
+        )
 
     sample = {"num_samples": 1, "seed": 12, "progress": False}
     native, samples = check(
@@ -193,6 +248,10 @@ def run_case(owner, filename, mode, *, rollout=False):
             )
     return {
         "fixture": filename,
+        "msa": "paired"
+        if msa.paired_a3m is not None
+        else ("query-only" if msa.unpaired_a3m else "empty"),
+        "contacts": len(contacts),
         "mode": mode,
         "explicit_bonds": len(system.bonds),
         "autocast_dtype": session.context["autocast_dtype"],
@@ -203,7 +262,7 @@ def run_case(owner, filename, mode, *, rollout=False):
     }
 
 
-def run_precision(precision, checkpoint, full):
+def run_precision(precision, checkpoint, full, extended):
     print(torch.cuda.get_device_name(), torch.__version__, precision, flush=True)
     if precision == "bf16-mixed" and not torch.cuda.is_bf16_supported(
         including_emulation=False
@@ -215,7 +274,13 @@ def run_precision(precision, checkpoint, full):
         else {"precision": precision, "matmul_precision": None}
     )
     owner = AtomWorksBioEmu2(checkpoint_path=checkpoint, device="cuda", **options)
-    cases = [run_case(owner, "6lyz.bcif", "equilibrium", rollout=full)]
+    if extended:
+        cases = [synthetic_case(owner, "paired-contact")]
+        for filename in ("1qfe.pdb.gz", "1h3x.cif.gz", "1a8o.cif", "4q8n.cif.gz"):
+            cases.append(run_case(owner, filename, "equilibrium"))
+        cases.extend(synthetic_case(owner, kind) for kind in ("dna", "rna"))
+    else:
+        cases = [run_case(owner, "6lyz.bcif", "equilibrium", rollout=full)]
     if full:
         cases.append(run_case(owner, "6lyz.bcif", "structure"))
         cases.append(run_case(owner, "2hhb.cif.gz", "equilibrium"))
@@ -227,10 +292,16 @@ def run_precision(precision, checkpoint, full):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("precision", choices=PRECISIONS)
-    parser.add_argument(
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument(
         "--full",
         action="store_true",
         help="Include rollout, structure prediction and 2HHB",
+    )
+    suite.add_argument(
+        "--extended",
+        action="store_true",
+        help="Check paired MSA with a contact, 1QFE, 1H3X, 1A8O, 4Q8N, DNA and RNA",
     )
     parser.add_argument(
         "--json", type=Path, help="Write the record after all comparisons pass"
@@ -247,7 +318,9 @@ def main():
     torch.set_float32_matmul_precision("highest")
     record = provenance(checkpoint)
     record["precision"] = args.precision
-    record["cases"] = run_precision(args.precision, checkpoint, args.full)
+    record["cases"] = run_precision(
+        args.precision, checkpoint, args.full, args.extended
+    )
     if args.json:
         args.json.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
 
